@@ -1,67 +1,101 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Leaflet Map Viewer</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css"
+    />
     <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
     <style>
-        body {
-            margin: 0;
-            padding: 0;
-            overflow: hidden;
-        }
-        #map {
-            width: 100vw;
-            height: 100vh;
-        }
+      body {
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+      }
+      #map {
+        width: 100vw;
+        height: 100vh;
+      }
     </style>
-</head>
-<body>
+  </head>
+  <body>
     <div id="map"></div>
-    
+
     <script>
-        // Parse URL parameters
-        const urlParams = new URLSearchParams(window.location.search);
-        const lat = parseFloat(urlParams.get('lat')) || 40.7128; // Default: NYC
-        const lng = parseFloat(urlParams.get('lng')) || -74.0060;
-        const zoom = parseInt(urlParams.get('zoom')) || 13;
-        const mapType = urlParams.get('type') || 'osm';
-        
-        // Initialize map
-        const map = L.map('map').setView([lat, lng], zoom);
-        
-        // Define tile layers
-        const tileLayers = {
-            osm: {
-                url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-                options: { maxZoom: 19 }
-            },
-            satellite: {
-                url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-                options: { maxZoom: 19 }
-            },
-            terrain: {
-                url: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
-                options: { maxZoom: 17 }
-            },
-            dark: {
-                url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
-                options: { maxZoom: 19 }
-            },
-            light: {
-                url: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
-                options: { maxZoom: 19 }
-            }
-        };
-        
-        // Add selected tile layer
-        const selectedLayer = tileLayers[mapType] || tileLayers.osm;
-        L.tileLayer(selectedLayer.url, {
-            attribution: '',
-            ...selectedLayer.options
-        }).addTo(map);
+      // Parse URL parameters
+      const urlParams = new URLSearchParams(window.location.search);
+      const lat = parseFloat(urlParams.get("lat")) || 40.7128; // Default: NYC
+      const lng = parseFloat(urlParams.get("lng")) || -74.006;
+      const zoom = parseInt(urlParams.get("zoom")) || 13;
+      const mapType = urlParams.get("type") || "osm";
+      const markerType = urlParams.get("marker") || null;
+
+      // Initialize map
+      const map = L.map("map").setView([lat, lng], zoom);
+
+      // Define tile layers
+      const tileLayers = {
+        osm: {
+          url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+          options: { maxZoom: 19 },
+        },
+        satellite: {
+          url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+          options: { maxZoom: 19 },
+        },
+        terrain: {
+          url: "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
+          options: { maxZoom: 17 },
+        },
+        dark: {
+          url: "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
+          options: { maxZoom: 19 },
+        },
+        light: {
+          url: "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
+          options: { maxZoom: 19 },
+        },
+      };
+
+      // Add selected tile layer
+      const selectedLayer = tileLayers[mapType] || tileLayers.osm;
+      L.tileLayer(selectedLayer.url, {
+        attribution: "",
+        ...selectedLayer.options,
+      }).addTo(map);
+
+      // Define marker icons
+      const markerIcons = {
+        pin: L.icon({
+          iconUrl:
+            "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iNDgiIHZpZXdCb3g9IjAgMCAzMiA0OCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMTYgMEMxMC40NzcgMCA2IDQuNDc3IDYgMTBjMCAxMCAxMCAyOCAxMCAyOHMxMC0xOCAxMC0yOGMwLTUuNTIzLTQuNDc3LTEwLTEwLTEwem0wIDE0YTQgNCAwIDExMC04IDQgNCAwIDAxMCA4eiIgZmlsbD0iI2VhNDMzNSIvPjwvc3ZnPg==",
+          iconSize: [54, 64],
+          iconAnchor: [16, 48],
+          popupAnchor: [0, -48],
+        }),
+        person: L.icon({
+          iconUrl:
+            "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iNDgiIHZpZXdCb3g9IjAgMCAzMiA0OCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMTYgMEMxMC40NzcgMCA2IDQuNDc3IDYgMTBjMCAxMCAxMCAyOCAxMCAyOHMxMC0xOCAxMC0yOGMwLTUuNTIzLTQuNDc3LTEwLTEwLTEwem0wIDE0YTQgNCAwIDExMC04IDQgNCAwIDAxMCA4eiIgZmlsbD0iIzQyODVmNCIvPjxjaXJjbGUgY3g9IjE2IiBjeT0iOSIgcj0iMyIgZmlsbD0iI2ZmZiIvPjxwYXRoIGQ9Ik0xNiAxM2MtMi4yIDAtNCAxLjgtNCA0djJoOHYtMmMwLTIuMi0xLjgtNC00LTR6IiBmaWxsPSIjZmZmIi8+PC9zdmc+",
+          iconSize: [54, 64],
+          iconAnchor: [16, 48],
+          popupAnchor: [0, -48],
+        }),
+        pinpoint: L.icon({
+          iconUrl:
+            "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIxMiIgY3k9IjEyIiByPSI4IiBmaWxsPSIjZmY1NzIyIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMiIvPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTIiIHI9IjQiIGZpbGw9IiNmZmYiLz48L3N2Zz4=",
+          iconSize: [32, 48],
+          iconAnchor: [12, 12],
+          popupAnchor: [0, -12],
+        }),
+      };
+
+      // Add marker if specified
+      if (markerType && markerIcons[markerType]) {
+        L.marker([lat, lng], { icon: markerIcons[markerType] }).addTo(map);
+      }
     </script>
-</body>
+  </body>
 </html>
